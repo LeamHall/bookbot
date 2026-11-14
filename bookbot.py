@@ -44,7 +44,7 @@ SPECIAL_SECTION_NAMES = frozenset(
         "isbn",
         "prologue",
         "epilogue",
-        "afterward",
+        "afterword",
         "author_bio",
         "more",
     ]
