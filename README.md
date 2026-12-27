@@ -5,7 +5,7 @@ A Python tool for assembling book manuscripts from multiple chapter files and ge
 
 ## Features
 
-- Collates the text files in one directory into a single manuscript, in filename order
+- Combines chapters in filename order, with optional pages before and after them
 - Generates readability reports using Flesch-Kincaid grade level
 - Configurable via TOML file
 - Supports special chapters (prologue, epilogue, ISBN page, etc.)
@@ -81,14 +81,19 @@ BookBot assumes a simple order for chapter filenames and for chapter formats.
 ### Chapter Files
 
 - Name files to sort in desired order: `01_chapter.txt`, `02_chapter.txt`, etc.
-- Special chapter types (use exact filenames):
+- BookBot places these optional files before the numbered chapters, in this order:
   - `title.txt` - Title page
   - `isbn.txt` - ISBN information
   - `prologue.txt` - Prologue
+- These optional files follow the numbered chapters, in this order:
   - `epilogue.txt` - Epilogue
-  - `afterward.txt` - Afterward
+  - `afterword.txt` - Afterword
   - `author_bio.txt` - Author biography
   - `more.txt` - Additional content
+
+Use the exact filenames above in `chapters/`. BookBot skips missing pages and
+leaves these pages unnumbered. If you used `afterward.txt`, rename it to
+`afterword.txt` so it appears after the epilogue.
 
 ### Chapter Format
 
