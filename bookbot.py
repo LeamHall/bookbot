@@ -38,17 +38,9 @@ DEFAULT_CONFIG = {
     "doc_type": "novel",
 }
 
-SPECIAL_SECTION_NAMES = frozenset(
-    [
-        "title",
-        "isbn",
-        "prologue",
-        "epilogue",
-        "afterword",
-        "author_bio",
-        "more",
-    ]
-)
+FRONT_MATTER = ("title", "isbn", "prologue")
+BACK_MATTER = ("epilogue", "afterword", "author_bio", "more")
+SPECIAL_SECTION_NAMES = frozenset(FRONT_MATTER + BACK_MATTER)
 
 SCENE_BREAK = "__scene_break__"
 
@@ -458,6 +450,13 @@ class DocumentBuilder:
         """Backwards-compatible alias for _render_section."""
         return self._render_section(section)
 
+    def _special_pages(self, names):
+        """Yield only the pages present, in manuscript order."""
+        for name in names:
+            page = self.special_sections.get(name)
+            if page:
+                yield page
+
     def build(self):
         """Assembles and returns a Document."""
         doc = Document()
@@ -465,7 +464,12 @@ class DocumentBuilder:
         doc.title = self.config.get("title", "")
 
         section_number = 0
-        for section in self.sections:
+        ordered_sections = [
+            *self._special_pages(FRONT_MATTER),
+            *self.sections,
+            *self._special_pages(BACK_MATTER),
+        ]
+        for section in ordered_sections:
             if section.type == "chapter":
                 section_number += 1
                 section.number = section_number
@@ -656,7 +660,9 @@ if __name__ == "__main__":
         scene_break_pattern=scene_pat,
     )
 
-    doc = DocumentBuilder(config=config, sections=sections).build()
+    doc = DocumentBuilder(
+        config=config, sections=sections, special_sections=specials
+    ).build()
     write_document(doc, config)
 
     if config.get("report"):
