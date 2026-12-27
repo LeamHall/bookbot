@@ -19,8 +19,8 @@ class TestSectionType(unittest.TestCase):
     def test_title_is_special(self):
         self.assertEqual(bb.section_type("title.txt"), "title")
 
-    def test_afterward_is_special(self):
-        self.assertEqual(bb.section_type("afterward.txt"), "afterward")
+    def test_afterword_is_special(self):
+        self.assertEqual(bb.section_type("afterword.txt"), "afterword")
 
     def test_author_bio_is_special(self):
         self.assertEqual(bb.section_type("author_bio.txt"), "author_bio")
