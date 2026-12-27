@@ -108,6 +108,22 @@ BookBot generates:
 - A compiled manuscript in `book/your_title.txt`
 - Readability reports in `reports/report.txt`
 
+### Word frequency lists
+
+Run the standalone frequency tool against the folder containing your chapter
+text files from your book directory. Replace the script path with the path to
+your BookBot checkout.
+
+```bash
+python /path/to/bookbot/bin/vortolisto.py chapters
+```
+
+The tool writes one list per `.txt` file to `reports/word-frequencies/chapters/`
+and the combined list to `reports/word-frequencies/book.txt`. Each line contains
+a word and its count. Use `--output-dir` to choose another output directory.
+All top-level `.txt` files in the chapter folder are included in the combined
+list. Counting follows the tool's existing case-insensitive English rules.
+
 
 ## For New Python Developers
 

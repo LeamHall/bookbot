@@ -18,9 +18,10 @@
 # What if the dicts was built first, then the lists above were
 # pulled from that?
 
-from collections import defaultdict
+import argparse
+from collections import Counter, defaultdict
+from pathlib import Path
 import string
-import sys
 
 s1 = "My, how nice those roses's are!"
 
@@ -38,7 +39,7 @@ def get_words(line, data):
     for datum in line_data:
         if datum[0] in symbols:
             datum = datum[1:]
-        if datum[-1] in symbols:
+        if datum and datum[-1] in symbols:
             datum = datum[:-1]
         base = ""
 
@@ -103,36 +104,67 @@ def get_proper_nouns(data, storage):
             storage[data_list[i]] += 1
 
 
-if __name__ == "__main__":
-    contractions = defaultdict(int)
-    phrases = defaultdict(int)
-    data = defaultdict(int)
+def count_file(path):
+    """Count words in a UTF-8 chapter or manuscript."""
+    counts = Counter()
+    with path.open(encoding="utf-8-sig") as source:
+        for line in source:
+            get_words(line, counts)
+    return counts
 
-    file = sys.argv[1]
 
-    with open(file, "r") as in_f:
-        for line in in_f:
-            line = line.strip()
-            if len(line) > 0:
-                get_words(line, data)
+def write_counts(path, counts):
+    with path.open("w", encoding="utf-8") as output:
+        for word, count in counts.items():
+            output.write("{}  {}\n".format(word, count))
 
-    # get_contractions(data, contractions)
 
-    reversed_data = defaultdict(str)
-    for k, v in data.items():
-        if v not in reversed_data.keys():
-            reversed_data[v] = list()
-        reversed_data[v].append(k)
+def main():
+    parser = argparse.ArgumentParser(
+        description="Count words in a manuscript or a directory of chapters."
+    )
+    parser.add_argument("source", type=Path, help="Manuscript or chapter directory.")
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        help="Directory for chapter and book lists (directory mode only).",
+    )
+    args = parser.parse_args()
 
-    for k, v in reversed_data.items():
-        print(k, ":", len(v), ":", v)
+    if args.source.is_dir():
+        chapters = sorted(path for path in args.source.glob("*.txt") if path.is_file())
+        if not chapters:
+            parser.error("no .txt chapter files in {}".format(args.source))
+        output_dir = args.output_dir or Path("reports/word-frequencies")
+        chapter_dir = output_dir / "chapters"
+        inputs = {path.resolve() for path in chapters}
+        destinations = [output_dir / "book.txt"]
+        destinations.extend(chapter_dir / chapter.name for chapter in chapters)
+        if any(path.resolve() in inputs for path in destinations):
+            parser.error("an output path would overwrite an input chapter")
+        chapter_dir.mkdir(parents=True, exist_ok=True)
+        book = Counter()
+        for chapter in chapters:
+            counts = count_file(chapter)
+            write_counts(chapter_dir / chapter.name, counts)
+            book.update(counts)
+        write_counts(output_dir / "book.txt", book)
+        return
 
+    if args.output_dir is not None:
+        parser.error("--output-dir requires a chapter directory")
+    data = count_file(args.source)
+    reversed_data = defaultdict(list)
+    for word, count in data.items():
+        reversed_data[count].append(word)
+    for count, words in reversed_data.items():
+        print(count, ":", len(words), ":", words)
     print("Unique Words:", len(data))
+    write_counts(Path("data/words__agent.txt"), data)
 
-    outfile = "data/words__agent.txt"
-    with open(outfile, "w") as out_f:
-        for k,v in data.items():
-            out_f.write("{}  {}\n".format(k,v))
+
+if __name__ == "__main__":
+    main()
 
 
 
