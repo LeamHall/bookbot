@@ -5,9 +5,12 @@
 # desc    :  Unittests for bookbot
 
 
+import io
 import os.path
 import tempfile
+import tomllib
 import unittest
+from contextlib import redirect_stdout
 
 import bookbot as bb
 
@@ -85,6 +88,17 @@ class TestConfig(unittest.TestCase):
         for d in dirs:
             test_dir = os.path.join(self.test_dir.name, d)
             self.assertTrue(os.path.exists(test_dir))
+
+    def test_help_shows_defaults_as_usable_toml(self):
+        output = io.StringIO()
+        with redirect_stdout(output), self.assertRaises(SystemExit) as exc:
+            bb.parse_args(["--help"])
+
+        self.assertEqual(exc.exception.code, 0)
+        help_text = output.getvalue()
+        self.assertIn("book_config.toml", help_text)
+        _, _, defaults = help_text.partition("Default settings (TOML)")
+        self.assertEqual(tomllib.loads(defaults), bb.DEFAULT_CONFIG)
 
     def test_parse_args(self):
         _args = bb.parse_args(

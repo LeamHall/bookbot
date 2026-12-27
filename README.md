@@ -63,15 +63,21 @@ python ../bookbot.py
 
 ### Command Line Options
 
+Run `python bookbot.py --help` to see every setting and its default value.
+You can copy the TOML block at the end into `book_config.toml` and keep only
+what you want to change. Command-line options override the file. Set `report`
+and `scene_break_pattern` in the file only.
+
 ```
 -f, --file            Config file in TOML format (default: book_config.toml)
 -a, --author          Author name
 -b, --book_dir        Directory for book results (default: book)
 -c, --chapter_dir     Directory for chapters (default: chapters)
---has_header          Chapters have headers (default: True)
+--has_header          Chapters have headers (default: false)
 -p, --section_break   String used to identify section break locations
 -r, --reports_dir     Directory for reports (default: reports)
 -t, --title           Book title
+--doc_type            Document type (default: novel)
 ```
 
 ## Writing Structure

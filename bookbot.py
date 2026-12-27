@@ -14,6 +14,7 @@
 
 import argparse
 import errno
+import json
 import os
 from pathlib import Path
 import re
@@ -67,13 +68,31 @@ DOC_TYPE_SECTION_LABEL = {
 
 def parse_args(args=None):
     """Returns parsed CLI arguments as a dict. Pass args=[] for defaults."""
+    # JSON strings and booleans are valid TOML literals for these defaults.
+    defaults = "\n".join(
+        f"  {key} = {json.dumps(value, ensure_ascii=False)}"
+        for key, value in DEFAULT_CONFIG.items()
+    )
     parser = argparse.ArgumentParser(
-        description="Assemble text files into a formatted document."
+        description=(
+            "Assemble text files into a formatted document.\n"
+            "The chapter directory must contain at least one .txt file."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=(
+            "The config file and all its settings are optional.\n"
+            "Command-line options override settings in the file.\n\n"
+            "TOML-only settings\n"
+            "  report               Write a readability report.\n"
+            "  scene_break_pattern  Regular expression for scene breaks.\n\n"
+            "Default settings (TOML)\n"
+            f"{defaults}"
+        ),
     )
     parser.add_argument(
         "-f",
         "--file",
-        help="Config file in TOML format.",
+        help="TOML config file (defaults to %(default)s).",
         default="book_config.toml",
     )
     parser.add_argument("-a", "--author", help="Author name", default=None)
