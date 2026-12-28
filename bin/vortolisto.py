@@ -18,9 +18,10 @@
 # What if the dicts was built first, then the lists above were
 # pulled from that?
 
+import argparse
 from collections import defaultdict
+from pathlib import Path
 import string
-import sys
 
 s1 = "My, how nice those roses's are!"
 
@@ -103,20 +104,54 @@ def get_proper_nouns(data, storage):
             storage[data_list[i]] += 1
 
 
-if __name__ == "__main__":
-    contractions = defaultdict(int)
-    phrases = defaultdict(int)
+def main():
+    parser = argparse.ArgumentParser(
+        description="Count words in a manuscript."
+    )
+    parser.add_argument("source", type=Path)
+    parser.add_argument(
+        "--exclude",
+        action="append",
+        type=Path,
+        default=[],
+        metavar="FILE",
+        help="Skip words in FILE (one per line). Repeat to combine lists.",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        help="Save single-file counts here. Filtered previews only print.",
+    )
+    args = parser.parse_args()
+
+    # A copy of this script alone can still count unfiltered manuscripts.
+    if args.exclude:
+        if __package__:
+            from .cefr_bands import load_exclusions
+        else:
+            from cefr_bands import load_exclusions
+
+    excluded = set()
+    for path in args.exclude:
+        try:
+            with path.open(encoding="utf-8-sig") as source:
+                excluded.update(load_exclusions(source))
+        except (OSError, UnicodeError) as error:
+            parser.error("cannot read {}: {}".format(path, error))
+
+    output = args.output
+    if output is None and not args.exclude:
+        output = Path("data/words__agent.txt")
+    if output and output.exists():
+        if any(output.samefile(path) for path in [args.source] + args.exclude):
+            parser.error("output would overwrite an input file")
+
     data = defaultdict(int)
-
-    file = sys.argv[1]
-
-    with open(file, "r") as in_f:
+    with args.source.open() as in_f:
         for line in in_f:
-            line = line.strip()
-            if len(line) > 0:
-                get_words(line, data)
-
-    # get_contractions(data, contractions)
+            get_words(line, data)
+    for word in excluded:
+        data.pop(word, None)
 
     reversed_data = defaultdict(str)
     for k, v in data.items():
@@ -129,10 +164,11 @@ if __name__ == "__main__":
 
     print("Unique Words:", len(data))
 
-    outfile = "data/words__agent.txt"
-    with open(outfile, "w") as out_f:
-        for k,v in data.items():
-            out_f.write("{}  {}\n".format(k,v))
+    if output:
+        with output.open("w", encoding="utf-8") as out_f:
+            for word, count in data.items():
+                out_f.write("{}  {}\n".format(word, count))
 
 
-
+if __name__ == "__main__":
+    main()

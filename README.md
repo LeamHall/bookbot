@@ -109,6 +109,41 @@ BookBot generates:
 - Readability reports in `reports/report.txt`
 
 
+### Excluding words from a frequency list
+
+Keep a shared list of common words in `common.txt` and a separate list of
+character names for each book. Use one word per line, as in
+`data/exclude_proper_nouns.txt`. Capitalization, blank lines and text after
+`#` are ignored.
+
+For example, create these two plain text files in your book directory.
+
+`common.txt`
+
+```text
+the
+a
+said  # dialogue
+```
+
+`names.txt`
+
+```text
+Fred
+Amanda
+```
+
+Pass either list or both to the word counter.
+
+```bash
+python /path/to/bookbot/bin/vortolisto.py manuscript.txt \
+    --exclude common.txt --exclude names.txt --output filtered.txt
+```
+
+Omit `--output` to preview the filtered counts on screen. With no options,
+the single-file command still writes all counts to `data/words__agent.txt`.
+
+
 ## For New Python Developers
 
 This project demonstrates:
