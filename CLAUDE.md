@@ -26,7 +26,7 @@ These are not negotiable without asking:
 1. `bookbot.py` is a single file. The tool is handed to non-technical writers who do not do Python packaging. Do not split it into a package or add modules it imports.
 2. Runtime code uses only the Python standard library.
 3. Tests use `unittest`, never pytest.
-4. `tomllib` sets the real floor at Python 3.11, even though the Contributing section of README.md still says 3.6. Trust 3.11.
+4. `tomllib` sets the real floor at Python 3.11.
 5. Output is plain text destined for LibreOffice. `docs/HOWTO` documents the manual formatting steps a writer performs after bookbot runs, which is why markers like `__section_break__` and `- - -` survive into the output rather than being resolved by the program.
 6. One run produces one output document. The program collates a directory into a single text file; it does not emit several manuscripts from one invocation.
 7. The program runs from inside the book's directory, and must stay runnable from a shared location such as `/usr/local/bin`. Nothing may depend on `bookbot.py` sitting next to the book.

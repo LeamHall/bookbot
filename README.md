@@ -131,39 +131,9 @@ This project demonstrates:
 
 ## Contributing
 
-Contributions welcome! These rules are not negotiable, because they are what keeps the tool handable by writers who do not program:
+Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) before you start. It covers the project's firm rules, how to run the tests, and what to expect from a review.
 
-- Python 3.6
-- `bookbot.py` stays a single file. Do not split it into a package, and do not add modules it imports.
-- Runtime code uses the Python standard library and nothing else.
-- Tests use unittest. Never pytest.
-- Third-party tools are for developers only. black, flake8, coverage and semgrep are listed in `requirements_dev.txt` and run in a venv. They never become runtime dependencies.
-- PEP 8 style, enforced by black and flake8. See Code Quality below.
-- Comprehensive documentation
-
-
-### Contributing Basics
-
-- Check out the [Issues](https://github.com/LeamHall/bookbot/issues) page
-- Clone/Fork the repo to your local machine
-- Use a venv or similar with black, coverage, flake8, and semgrep
-- Verify your code works with Python 3.6, and any later versions you wish to test
-
-
-### Code Quality
-
-Run the test suite, all tests should pass:
-
-```bash
-make test
-```
-
-After the tests pass, ensure there's code coverage for your new code, it is formatted correctly, and there are no security issues.
-This is where you need to be in a venv or similar, with black, coverage, flake8, and semgrep installed.
-
-```bash
-make all
-```
+BookBot needs Python 3.11 or later, and contributions should work there too.
 
 ### Project Structure
 
