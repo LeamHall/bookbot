@@ -108,6 +108,12 @@ BookBot generates:
 - A compiled manuscript in `book/your_title.txt`
 - Readability reports in `reports/report.txt`
 
+With `report = true`, look below the average grade level for a list of
+chapters that may be harder to read. BookBot lists a chapter only when its
+grade level exceeds the average by more than one standard deviation. It uses
+all chapters with a score as the population and compares scores before
+rounding them for display. If no chapter qualifies, the list is omitted.
+
 
 ## For New Python Developers
 
