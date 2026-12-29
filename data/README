@@ -182,7 +182,7 @@ A word count for Agent, a published novel by the author of this project.  Same {
 
 This is sample input for cefr_bands.py.  It is not reference data.
 
-Why it is committed.  Agent is published, and the author holds its copyright.  The file lists the words of a book anyone can buy, with the word order gone.  It gives away nothing the book does not.  It also gives cefr_bands.py a real novel to work on, and it lets someone other than the author check the numbers in docs/cefr_analysis_notes.txt.
+Why it is committed.  Agent is published, and the author holds its copyright.  Anyone can buy the book.  The file lists each different word in it one time, with a count, in the order the words first appear.  It gives away nothing the book does not.  It also gives cefr_bands.py a real novel to work on, and it lets someone other than the author check the numbers in docs/cefr_analysis_notes.txt.
 
 Licence.  Written for this project, from the author's own text.  Covered by the project LICENSE (MIT).
 

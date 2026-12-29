@@ -1,0 +1,66 @@
+WEAK WORDS NOTES
+
+Written 2026-11-25. These notes explain where data/weak_words.txt came from, and record two choices about "then" and gesture words that the list alone does not show.
+
+
+WHERE THE LIST CAME FROM
+
+The list was built from two books: first_contact (the first book, about 74,700 words in 79 chapters) and agent (the most recent, about 67,200 words in 88 chapters). Both live in ../books/<name>/chapters/ relative to this repo.
+
+The chapters were read in batches of ten to fifteen. For each batch, likely weak words were counted, word rates were compared against general English (data/en_50k.txt) to find habits that were not on the starting list, and sample sentences were read to check how each word was actually used.
+
+A word made the list when it was frequent in both books, or heavy in one, and could usually be cut or replaced with something stronger. Very common structural words (was, had, were, up, out, back, down, over) were left off because they would swamp a report.
+
+Two-word phrases (a lot, a bit, for a moment, started to, said quietly, pretty much) do not fit a one-word-per-line file. "lot", "bit", "started", "quietly" and "pretty" catch most of them. A separate phrase file is possible later if the report needs it.
+
+"weird" was left off. In agent it is almost all Al's dialogue, which makes it voice, not weakness. Some uses of "stuff" and "pretty much" in agent are the same, so a flag on those is something to check, not something to cut.
+
+
+WHAT CHANGED BETWEEN THE BOOKS
+
+List words came to about 48 per 1,000 words in first_contact and about 41 per 1,000 in agent.
+
+"then" fell from about 63 per 10,000 words to about 28. "had" also dropped a lot.
+
+agent picked up some new habits: "said quietly" (72 uses of quietly), "whispered" (63), "a lot" (61), "started to", and "stuff".
+
+"nodded" and "smiled" run at about 100 each in both books. They are the most repeated gesture words.
+
+
+"THEN" IS DELIBERATE
+
+"then" shows the order of actions. A reader once said that without it, characters seemed to be doing several things at the same time. That point holds, but the real cause of the problem is the "-ing" opening. "Turning to the door, she smiled" says both happen at once. Plain sentences do not have that problem, because readers take actions in the order they are written.
+
+Ways to show order without "then":
+
+1. Split the actions into two sentences. The sentence order sets the action order. "Palaluana thought for a moment, and then shook her head." becomes "Palaluana thought it over. She shook her head."
+
+2. Join them with plain "and". "X and Y" already reads as one action after the other. "She nodded, and then relaxed enough to bump her head on the crete." becomes "She nodded and relaxed enough to bump her head on the crete."
+
+3. Use "once", "after" or "when" when the second action depends on the first finishing. "Once the hatch was fully open he reached in..."
+
+4. Drop the first action when it is only a pause. "He looked at the ladies for a moment, and then back to Rachela" can often be "He turned back to Rachela."
+
+5. Keep "then" when there is a real gap in time, a surprise, or an order the reader would not guess. It only weakens prose when it is the default join, especially as "and then".
+
+
+GESTURES ARE DELIBERATE
+
+The goal is more body motion in dialogue, not less. The work is variety, not cutting. The ten gesture words currently on the list are nodded, shrugged, sighed, smiled, glanced, paused, leaned, shook, stared and whispered.
+
+Ways to vary them:
+
+1. Give each character their own gesture. agent's first chapter already does this: Matreetha spits into the bucket, Dad tilts his head, Choi's bangs hide her eyebrow. A gesture only one person makes tells the reader who it is and how they feel, without a dialogue tag.
+
+2. Use props. Rachela setting down her mug and steepling her fingers carries more than a nod. Hands on objects (mugs, tools, the bike, the rifle) give many gestures that do not repeat.
+
+3. Replace "said quietly" and "whispered" with a beat. "Akil said quietly." can become "Akil kept his eyes on the floor." The reader hears the quiet without the adverb.
+
+4. Show the other person's reaction. Instead of "She smiled," show what the other character sees: "He caught the corner of her mouth twitching."
+
+5. Move the beat. Put it before the line, in the middle at a natural pause, or after. The same gesture repeats less noticeably when it is not always in the same spot.
+
+
+OPEN ITEM
+
+As of this writing, "then" and the ten gesture words are still in data/weak_words.txt. Since they are deliberate, they probably belong in a separate list (or no list) so the report does not call them weak. Undecided.

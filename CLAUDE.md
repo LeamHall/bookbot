@@ -57,7 +57,7 @@ The file is organized as pure functions first, state-holding classes after. Read
 
 Two sentinels drive the text model. `parse_paragraphs` turns raw lines into a flat list where each element is either a paragraph string or the `SCENE_BREAK` constant; blank lines separate paragraphs and lines matching `scene_break_pattern` (`- - -`, `***`, `---`) become `SCENE_BREAK`. Scene breaks are excluded from readability counts and rendered as `- - -` on output. Separately, `section_break` from config is inserted between sections and is what the writer converts to page breaks in LibreOffice.
 
-A file's *stem* decides its role. Stems in `SPECIAL_SECTION_NAMES` (title, isbn, prologue, epilogue, afterward, author_bio, more) become special sections; everything else is a numbered chapter. `doc_type` then controls the label: novel gives "Chapter N", report gives "Section N", sop gives "Step N", generic gives none. This is the hook for using bookbot on non-novel documents.
+A file's *stem* decides its role. Stems in `SPECIAL_SECTION_NAMES` (title, isbn, prologue, epilogue, afterword, author_bio, more) become special sections; everything else is a numbered chapter. `doc_type` then controls the label: novel gives "Chapter N", report gives "Section N", sop gives "Step N", generic gives none. This is the hook for using bookbot on non-novel documents.
 
 `load_lines` preserves blank lines because paragraph structure depends on them. `lines_from_file` strips them and exists only for backwards compatibility.
 
@@ -85,8 +85,6 @@ These exist because writers have their own scripts against the old names. Write 
 
 - `HOWTO` — the LibreOffice formatting steps a writer performs after bookbot runs.
 - `cefr_analysis_notes.txt` — what the band numbers meant for an actual book.
-- `session_1_summary.txt` — why the current structure looks the way it does.
-- `code_review_20260525.txt` — an earlier review; several open items still cite it.
 
 `research/` holds working notes and is git-ignored, so nothing there can be relied on. Anything a reader needs is moved to `docs/` instead.
 
