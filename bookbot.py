@@ -17,6 +17,7 @@ import errno
 import os
 from pathlib import Path
 import re
+import statistics
 import sys
 import tomllib
 
@@ -521,6 +522,7 @@ def collate_reports(doc):
 
 def write_report_string(reports):
     """Formats readability report dicts into a human-readable string."""
+    reports = list(reports or ())
     if not reports:
         return "No report data available."
     grade_levels = []
@@ -532,6 +534,16 @@ def write_report_string(reports):
         grade_levels.append(r["grade_level"])
     avg = sum(grade_levels) / len(grade_levels)
     lines.append("Average Grade Level: {:.1f}".format(avg))
+    cutoff = avg + statistics.pstdev(grade_levels)
+    # Grade levels have two decimal places. Ignore floating-point noise
+    # when a level falls exactly on the cutoff.
+    high = [
+        r["filename"] for r in reports if r["grade_level"] > cutoff + 1e-12
+    ]
+    if high:
+        lines.append("")
+        lines.append("More than one standard deviation above average:")
+        lines.extend(high)
     return "\n".join(lines)
 
 
