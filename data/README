@@ -187,3 +187,22 @@ Why it is committed.  Agent is published, and the author holds its copyright.  A
 Licence.  Written for this project, from the author's own text.  Covered by the project LICENSE (MIT).
 
 It is not derived from en_50k.txt.  vortolisto.py counts the words in a manuscript.  It never reads the frequency list.  So the share-alike term does not reach this file.  That is worth saying only because the two files sit in the same directory and look alike.
+
+
+fry_1000.txt
+------------------------
+
+Fry's 1000 Instant Words, one word per line, in the order of the original
+lists.  Lowercased; contractions keep their apostrophes.  There are 1000
+different words.
+
+Source.  Edward B. Fry's 1000 Instant Words, as reproduced in the public
+word list at https://github.com/scholarly/words (incoming/fry's 1000 most
+frequent words.txt), one of the Fry word lists linked from issue #26.
+The heading rows and blank lines of that copy were removed and the words
+lowercased.  The list is a widely reprinted teaching aid; check the rights
+for your jurisdiction before republishing it.
+
+Used by bin/fry_stats.py.  --exclude takes a one-word-per-line custom list
+so names that happen to be Fry words (Will, Grace) are not reported as hits.
+
