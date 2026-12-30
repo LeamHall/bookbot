@@ -109,6 +109,24 @@ BookBot generates:
 - Readability reports in `reports/report.txt`
 
 
+## Count weak words
+
+To try the report with the sample word counts for *Agent*, run:
+
+```sh
+python bin/weak_words.py data/words__agent.txt
+```
+
+For your own draft, replace the sample path with a UTF-8 word-count file
+(one word and its count per line, for example `almost 3`), not the manuscript.
+The report lists matching words most frequent first, then gives the total
+and the number of matches per 1,000 words. It ignores case and matches whole
+words. Use the results as prompts for review, not instructions to cut words.
+
+To replace `data/weak_words.txt`, add `--list my_words.txt`. Put one word
+per line and use `#` for comments. The command prints to the screen and
+leaves both files unchanged.
+
 ## For New Python Developers
 
 This project demonstrates:
