@@ -661,6 +661,5 @@ if __name__ == "__main__":
 
     if config.get("report"):
         reports = collate_reports(doc)
-        if reports:
-            report_str = write_report_string(reports)
-            write_reports(config["reports_dir"], report_str)
+        report_str = write_report_string(reports)
+        write_reports(config["reports_dir"], report_str)
