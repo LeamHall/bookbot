@@ -19,3 +19,11 @@ chapters/
 
 # Working notes. Anything a reader needs belongs in docs/.
 research/
+
+# macOS Finder settings.
+.DS_Store
+
+# Python virtual environments.
+venv/
+.venv/
+
