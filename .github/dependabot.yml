@@ -1,0 +1,20 @@
+# Dependabot opens a pull request when a developer tool in
+# requirements_dev.txt has a newer version. bookbot.py has no runtime
+# dependencies, so nothing here affects writers.
+#
+# Monthly and grouped, so there is at most one routine pull request a
+# month. The cooldown skips releases less than a week old, because a bad
+# or hijacked release is usually found in its first days.
+
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      developer-tools:
+        patterns:
+          - "*"
