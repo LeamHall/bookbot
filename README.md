@@ -86,7 +86,7 @@ BookBot assumes a simple order for chapter filenames and for chapter formats.
   - `isbn.txt` - ISBN information
   - `prologue.txt` - Prologue
   - `epilogue.txt` - Epilogue
-  - `afterward.txt` - Afterward
+  - `afterword.txt` - Afterword
   - `author_bio.txt` - Author biography
   - `more.txt` - Additional content
 
