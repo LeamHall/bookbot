@@ -186,6 +186,22 @@ class TestWriteDocument(unittest.TestCase):
         bb.write_book(doc, config)
         self.assertTrue(os.path.exists(os.path.join(self.tmp.name, "alias_test.txt")))
 
+    def test_refuses_to_write_into_chapter_dir(self):
+        chapter_file = os.path.join(self.tmp.name, "01.txt")
+        with open(chapter_file, "w", encoding="utf-8") as f:
+            f.write("Original chapter.\n")
+        doc = bb.Document()
+        doc.text = "Assembled manuscript."
+        config = {
+            "title": "01",
+            "book_dir": self.tmp.name,
+            "chapter_dir": self.tmp.name,
+        }
+        with self.assertRaises(ValueError):
+            bb.write_document(doc, config)
+        with open(chapter_file, "r", encoding="utf-8") as f:
+            self.assertEqual(f.read(), "Original chapter.\n")
+
 
 class TestParseSections(unittest.TestCase):
 
