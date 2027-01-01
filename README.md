@@ -32,7 +32,7 @@ Sentence detection assumes standard English punctuation, which is worth knowing 
 ### Create a directory structure for your masterpiece
 
 - Make a directory for your book, for example:   my_book
-- Go into that directory and then make the following directories:  book, chapters, reports, research
+- Go into that directory and run `python ../bookbot.py --init` to create the `book`, `chapters`, and `reports` directories and an initial `book_config.toml` (existing config files are never overwritten)
 - Add your chapter files to the chapters/ directory
 - Each file should be named to sort in order (`01_chapter.txt`, `02_chapter.txt`, etc.)
 
@@ -72,6 +72,8 @@ python ../bookbot.py
 -p, --section_break   String used to identify section break locations
 -r, --reports_dir     Directory for reports (default: reports)
 -t, --title           Book title
+--doc_type            Document type: novel, report, sop, generic
+--init                Create the directory structure and initial config file
 ```
 
 ## Writing Structure

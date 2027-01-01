@@ -113,6 +113,12 @@ def parse_args(args=None):
         help="Document type: novel, report, sop, generic.",
         default=None,
     )
+    parser.add_argument(
+        "--init",
+        help="Create the directory structure and initial config file.",
+        action="store_true",
+        default=False,
+    )
     return vars(parser.parse_args(args if args is not None else []))
 
 
@@ -160,6 +166,93 @@ def setup_dirs(conf=None, root_dir=None):
         new_dir = os.path.join(root, conf[key])
         if not os.path.exists(new_dir):
             os.mkdir(new_dir, mode=0o0750)
+
+
+def _format_toml_string(value):
+    """Formats a Python string as a valid TOML basic string."""
+    escaped = (
+        value.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\b", "\\b")
+        .replace("\t", "\\t")
+        .replace("\n", "\\n")
+        .replace("\f", "\\f")
+        .replace("\r", "\\r")
+    )
+    return '"{}"'.format(escaped)
+
+
+def render_initial_config(config=None):
+    """
+    Returns an initial book_config.toml string with quoting guidance.
+    Built inline so bookbot.py stays self-contained when run from anywhere.
+    """
+    cfg = dict(DEFAULT_CONFIG)
+    if config:
+        cfg.update(config)
+
+    has_header_str = "true" if cfg["has_header"] else "false"
+    report_str = "true" if cfg["report"] else "false"
+    lines = [
+        "# BookBot configuration file (TOML format)",
+        "#",
+        "# Quoting rules:",
+        "# - Strings must be in quotes; true and false must not be quoted.",
+        "# - Use double quotes for text with apostrophes or single quotes:",
+        '#     author = "John \'The Duke\' Wayne"',
+        '#     title  = "O\'Connor\'s Journey"',
+        "# - Inside double quotes, escape double quotes with a backslash:",
+        '#     title  = "He Said \\"Hello\\""',
+        "# - Single-quoted strings ('...') cannot contain apostrophes.",
+        "",
+        "title               = {}".format(_format_toml_string(cfg["title"])),
+        "author              = {}".format(_format_toml_string(cfg["author"])),
+        "doc_type            = {}".format(
+            _format_toml_string(cfg["doc_type"])
+        ),
+        "book_dir            = {}".format(
+            _format_toml_string(cfg["book_dir"])
+        ),
+        "chapter_dir         = {}".format(
+            _format_toml_string(cfg["chapter_dir"])
+        ),
+        "reports_dir         = {}".format(
+            _format_toml_string(cfg["reports_dir"])
+        ),
+        "has_header          = {}".format(has_header_str),
+        "report              = {}".format(report_str),
+        "section_break       = {}".format(
+            _format_toml_string(cfg["section_break"])
+        ),
+        "scene_break_pattern = {}".format(
+            _format_toml_string(cfg["scene_break_pattern"])
+        ),
+        "",
+    ]
+    return "\n".join(lines)
+
+
+def init_book(config=None, config_file="book_config.toml", root_dir=None):
+    """
+    Creates the book directory structure and an initial TOML config file.
+    Never overwrites an existing config file.
+    Returns a dict with config_path and config_created (bool).
+    """
+    cfg = dict(DEFAULT_CONFIG)
+    if config:
+        cfg.update(config)
+
+    root = root_dir or os.getcwd()
+    setup_dirs(cfg, root_dir=root)
+
+    config_path = os.path.join(root, config_file)
+    if os.path.exists(config_path):
+        return {"config_path": config_path, "config_created": False}
+
+    with open(config_path, "w", encoding="utf-8") as f:
+        f.write(render_initial_config(cfg))
+
+    return {"config_path": config_path, "config_created": True}
 
 
 # ---------------------------------------------------------------------------
@@ -647,6 +740,17 @@ special_chapters = {name: "" for name in SPECIAL_SECTION_NAMES}
 if __name__ == "__main__":
     _args = parse_args(sys.argv[1:])
     config = read_config(_args)
+    if _args.get("init"):
+        result = init_book(config, config_file=_args["file"])
+        if result["config_created"]:
+            print("Created config file: {}".format(result["config_path"]))
+        else:
+            print(
+                "Config file already exists and was not overwritten: "
+                "{}".format(result["config_path"])
+            )
+        sys.exit(0)
+
     setup_dirs(config)
 
     scene_pat = config.get("scene_break_pattern")
