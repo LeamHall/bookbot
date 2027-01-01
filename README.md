@@ -27,16 +27,35 @@ Sentence detection assumes standard English punctuation, which is worth knowing 
 
 ## Quick Start:
 
-- Download bookbot.py to a directory in your path.
+### Start a new book
 
-### Create a directory structure for your masterpiece
+Download `bookbot.py` and open a terminal in the folder where you saved it.
+These commands create a book folder next to the script.
 
-- Make a directory for your book, for example:   my_book
-- Go into that directory and then make the following directories:  book, chapters, reports, research
-- Add your chapter files to the chapters/ directory
-- Each file should be named to sort in order (`01_chapter.txt`, `02_chapter.txt`, etc.)
+```sh
+mkdir my_book
+cd my_book
+python ../bookbot.py --init
+```
 
-### Create `book_config.toml` (see `sample_book_config.toml`)
+This creates `book_config.toml` and the `book/`, `chapters/`, `reports/` and
+`research/` directories. It leaves existing chapters alone and exits without
+building a manuscript. If the config file already exists, BookBot stops
+before making changes. Use `--init -f novel.toml` to choose another file,
+then use `-f novel.toml` on later runs.
+
+Edit the title and author in `book_config.toml`. You can also set them
+when you first run `--init` by adding `-t "My Great Novel" -a "Your Name"`.
+BookBot saves the options you supply in the new file.
+
+Add your chapter files to `chapters/` in filename order (`01_chapter.txt`,
+`02_chapter.txt`, etc.).
+
+### Example configuration
+
+The generated file uses BookBot's defaults. To treat the first paragraph
+of each chapter as a heading and generate a readability report, set
+`has_header` and `report` to `true` as in `sample_book_config.toml`.
 
 
 ```text
@@ -64,11 +83,12 @@ python ../bookbot.py
 ### Command Line Options
 
 ```
+--init                Create directories and a new config file, then exit
 -f, --file            Config file in TOML format (default: book_config.toml)
 -a, --author          Author name
 -b, --book_dir        Directory for book results (default: book)
 -c, --chapter_dir     Directory for chapters (default: chapters)
---has_header          Chapters have headers (default: True)
+--has_header          Chapters have headers (default: False)
 -p, --section_break   String used to identify section break locations
 -r, --reports_dir     Directory for reports (default: reports)
 -t, --title           Book title

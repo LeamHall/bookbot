@@ -14,12 +14,12 @@
 
 import argparse
 import errno
+import json
 import os
 from pathlib import Path
 import re
 import sys
 import tomllib
-
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -69,6 +69,11 @@ def parse_args(args=None):
     """Returns parsed CLI arguments as a dict. Pass args=[] for defaults."""
     parser = argparse.ArgumentParser(
         description="Assemble text files into a formatted document."
+    )
+    parser.add_argument(
+        "--init",
+        action="store_true",
+        help="Create book directories and a new config file, then exit.",
     )
     parser.add_argument(
         "-f",
@@ -157,9 +162,34 @@ def setup_dirs(conf=None, root_dir=None):
         raise TypeError("program config required")
     root = root_dir or os.getcwd()
     for key in ("book_dir", "reports_dir", "chapter_dir"):
-        new_dir = os.path.join(root, conf[key])
-        if not os.path.exists(new_dir):
-            os.mkdir(new_dir, mode=0o0750)
+        Path(root, conf[key]).mkdir(mode=0o750, parents=True, exist_ok=True)
+
+
+def init_book(args):
+    """Set up a book without reading chapters or replacing a config file."""
+    path = Path(args["file"])
+    if path.exists():
+        raise FileExistsError(f"{path} already exists. Use -f for a new file.")
+
+    config = read_config(args)
+    setup_dirs(config)
+    Path("research").mkdir(mode=0o750, exist_ok=True)
+    path.parent.mkdir(mode=0o750, parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8") as f:
+        f.write(r"""# Quote text but leave true and false unquoted.
+# Use double quotes around names with apostrophes.
+# author = "John 'The Duke' Wayne"
+# Use a backslash before a double quote inside the text.
+# title = "She said \"Hello\""
+
+""")
+        for key, value in config.items():
+            # TOML strings and booleans use JSON syntax, except that TOML
+            # also requires escaping the DEL character.
+            literal = json.dumps(value, ensure_ascii=False)
+            literal = literal.replace("\x7f", r"\u007f")
+            f.write(f"{key} = {literal}\n")
+    print(f"Created {path}. Add .txt files to {config['chapter_dir']}.")
 
 
 # ---------------------------------------------------------------------------
@@ -646,6 +676,13 @@ special_chapters = {name: "" for name in SPECIAL_SECTION_NAMES}
 
 if __name__ == "__main__":
     _args = parse_args(sys.argv[1:])
+    if _args["init"]:
+        try:
+            init_book(_args)
+        except OSError as error:
+            sys.exit(f"Cannot initialize book: {error}")
+        sys.exit(0)
+
     config = read_config(_args)
     setup_dirs(config)
 
