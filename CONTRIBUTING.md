@@ -20,6 +20,8 @@ These keep BookBot usable by writers who do not program.
 - Runtime code uses the Python standard library and nothing else.
 - Tests use `unittest`, never pytest.
 - Keep the older names near the bottom of `bookbot.py`, such as `Chapter` and `BookBuilder`. Some writers have scripts that use them.
+- Use `format()` to build strings, not f-strings.
+- Space code so a person can read it easily. Do not run an automatic formatter on it.
 
 ## Setup and Checks
 
@@ -42,11 +44,10 @@ python -m pip install -r requirements_dev.txt
 Then check the files you changed, using your file's name in place of `bookbot.py`:
 
 ```
-python -m black -l 79 --diff bookbot.py
-python -m flake8 --ignore E251,E266,W391,W503 bookbot.py
+python -m flake8 --ignore E221,E241,E251,E266,W391,W503 bookbot.py
 ```
 
-The `black` command shows what it would change without changing it. Some existing files are not fully formatted yet. Fix the lines you wrote and leave the rest alone. For the same reason, do not run `make all` for a pull request, because it reformats every file.
+flake8 may report problems in lines you did not change. Fix the lines you wrote and leave the rest alone.
 
 ## What a Good Pull Request Has
 

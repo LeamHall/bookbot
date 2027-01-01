@@ -15,7 +15,6 @@ clean:
 	find . -type f -name "*.swp" -exec rm {} \;
 
 all: clean coverage
-	python -m black -l 79 .
-	-flake8 --ignore E251,E266,W391,W503
-	semgrep --config "p/default"
-
+	-flake8 --extend-exclude venv --ignore E221,E241,E251,E266,W391,W503
+	-flake8 --max-complexity 10 bookbot.py
+	-bandit -q -ll -r bookbot.py bin test

@@ -80,7 +80,7 @@ class TestCopyChapters(unittest.TestCase):
         os.makedirs(self.dst)
         for name in ["01_05.txt", "01_10.txt", "03_30.txt"]:
             with open(os.path.join(self.src, name), "w") as f:
-                f.write(f"content of {name}\n")
+                f.write("content of {}\n".format(name))
 
     def tearDown(self):
         shutil.rmtree(self.tmp)

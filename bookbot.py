@@ -59,10 +59,13 @@ DOC_TYPE_SECTION_LABEL = {
 
 
 def parse_args(args=None):
-    """Returns parsed CLI arguments as a dict. Pass args=[] for defaults."""
-    # JSON strings and booleans are valid TOML literals for these defaults.
+    """
+    Returns parsed CLI arguments as a dict. Pass args=[] for defaults.
+    JSON strings and booleans are valid TOML literals for these defaults.
+    """
+
     defaults = "\n".join(
-        f"  {key} = {json.dumps(value, ensure_ascii=False)}"
+        "{} = {}".format(key, json.dumps(value, ensure_ascii=False))
         for key, value in DEFAULT_CONFIG.items()
     )
     parser = argparse.ArgumentParser(
@@ -78,7 +81,7 @@ def parse_args(args=None):
             "  report               Write a readability report.\n"
             "  scene_break_pattern  Regular expression for scene breaks.\n\n"
             "Default settings (TOML)\n"
-            f"{defaults}"
+            "{}".format(defaults)
         ),
     )
     parser.add_argument(
@@ -620,7 +623,7 @@ def parse_sections(
 
 def lines_from_file(filename):
     """Returns non-blank lines from a file. Use load_lines() for raw access."""
-    return [l.strip() for l in load_lines(filename) if l.strip()]
+    return [line.strip() for line in load_lines(filename) if line.strip()]
 
 
 chapter_type = section_type

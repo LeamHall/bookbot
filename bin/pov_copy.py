@@ -47,19 +47,23 @@ def main():
                         help="Destination directory (default: <character>_chapters)")
     args = parser.parse_args()
 
-    dest_dir = args.dest_dir or f"{args.character}_chapters"
+    dest_dir = args.dest_dir or "{}_chapters".format(args.character)
 
     pov_data = parse_pov_list(args.pov_list)
     chapters = find_chapters_for_character(pov_data, args.character)
 
     if not chapters:
-        print(f"No chapters found for character: {args.character}")
+        print("No chapters found for character: {}".format(args.character))
         return
 
     copy_chapters(chapters, args.source_dir, dest_dir)
-    print(f"Copied {len(chapters)} chapters for '{args.character}' to {dest_dir}/")
+    print("Copied {} chapters for '{}' to {}/".format(
+        len(chapters),
+        args.character,
+        dest_dir
+    ))
     for ch in chapters:
-        print(f"  {ch}")
+        print("  {}".format(ch))
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
     make test        # python -m unittest  (from the repo root)
     make coverage    # coverage run -m unittest, then coverage report -m
-    make all         # clean, coverage, black -l 79, flake8, semgrep
+    make all         # clean, coverage, flake8, bandit
     make clean       # remove .pyc and .swp files
 
 Single test module or case:
@@ -15,7 +15,7 @@ Single test module or case:
     python -m unittest test.test_document.TestDocumentBuilder
     python -m unittest test.test_document.TestDocumentBuilder.test_empty_build_returns_document
 
-Developer tools (black, flake8, coverage, semgrep) are listed in `requirements_dev.txt` at the repository root and are expected to run inside a venv. They are never runtime dependencies.
+Developer tools (flake8, coverage, bandit) are listed in `requirements_dev.txt` at the repository root and are expected to run inside a venv. They are never runtime dependencies.
 
 All tests live in `test/` and all of them run under a plain `python -m unittest` from the repo root. `bin/` carries an empty `__init__.py` so that its scripts can be imported as `from bin import cefr_bands`; they are still runnable directly as `python bin/cefr_bands.py`.
 
@@ -30,6 +30,7 @@ These are not negotiable without asking:
 5. Output is plain text destined for LibreOffice. `docs/HOWTO` documents the manual formatting steps a writer performs after bookbot runs, which is why markers like `__section_break__` and `- - -` survive into the output rather than being resolved by the program.
 6. One run produces one output document. The program collates a directory into a single text file; it does not emit several manuscripts from one invocation.
 7. The program runs from inside the book's directory, and must stay runnable from a shared location such as `/usr/local/bin`. Nothing may depend on `bookbot.py` sitting next to the book.
+8. Use str.format() vice f-strings or other string formatting options.
 
 ## Scope boundaries
 

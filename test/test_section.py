@@ -1,5 +1,3 @@
-import os
-import tempfile
 import unittest
 
 import bookbot as bb
