@@ -151,6 +151,37 @@ def read_config(_args=None, base_config=None):
     return config
 
 
+def validate_dirs(config, root_dir=None):
+    """
+    Raises ValueError if an output directory resolves to the same
+    directory as chapter_dir.
+    """
+    chapter_dir = config.get("chapter_dir")
+    if chapter_dir is None:
+        return
+
+    root = Path(root_dir or os.getcwd())
+    chapter_path = (root / chapter_dir).resolve()
+
+    book_dir = config.get("book_dir")
+    if book_dir is not None and (root / book_dir).resolve() == chapter_path:
+        raise ValueError(
+            "book_dir ({!r}) must not be the same directory as "
+            "chapter_dir ({!r}).".format(book_dir, chapter_dir)
+        )
+
+    if config.get("report"):
+        reports_dir = config.get("reports_dir")
+        if (
+            reports_dir is not None
+            and (root / reports_dir).resolve() == chapter_path
+        ):
+            raise ValueError(
+                "reports_dir ({!r}) must not be the same directory as "
+                "chapter_dir ({!r}).".format(reports_dir, chapter_dir)
+            )
+
+
 def setup_dirs(conf=None, root_dir=None):
     """Creates output directories if they do not exist."""
     if not conf:
@@ -508,6 +539,15 @@ def document_filename(config, file_type="txt"):
 def write_document(doc, config):
     """Writes the assembled document text to the book directory."""
     book_dir = config["book_dir"]
+    chapter_dir = config.get("chapter_dir")
+    if (
+        chapter_dir is not None
+        and Path(book_dir).resolve() == Path(chapter_dir).resolve()
+    ):
+        raise ValueError(
+            "book_dir ({!r}) must not be the same directory as "
+            "chapter_dir ({!r}).".format(book_dir, chapter_dir)
+        )
     filename = document_filename(config, "txt")
     path = os.path.join(book_dir, filename)
     with open(path, "w", encoding="utf-8") as f:
@@ -647,6 +687,10 @@ special_chapters = {name: "" for name in SPECIAL_SECTION_NAMES}
 if __name__ == "__main__":
     _args = parse_args(sys.argv[1:])
     config = read_config(_args)
+    try:
+        validate_dirs(config)
+    except ValueError as err:
+        sys.exit("Error: {}".format(err))
     setup_dirs(config)
 
     scene_pat = config.get("scene_break_pattern")
