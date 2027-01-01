@@ -7,6 +7,10 @@
 # desc    :
 
 from collections import defaultdict
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 
 
@@ -88,6 +92,31 @@ class TestVortolistoGetWords(unittest.TestCase):
         self.assertEqual(len(self.data), 8)
         self.assertIn("married", self.data.keys())
         self.assertEqual(self.data["and"], 2)
+
+
+class TestVortolistoChapterLists(unittest.TestCase):
+    def test_directory_writes_chapter_and_combined_counts(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            project = Path(temp_dir)
+            chapters = project / "chapters"
+            chapters.mkdir()
+            (chapters / "01.txt").write_text('Fox, fox! "', encoding="utf-8-sig")
+            (chapters / "02.txt").write_text("OWL and Fox.", encoding="utf-8")
+            (chapters / "notes.md").write_text("Ignore me.", encoding="utf-8")
+
+            subprocess.run(
+                [sys.executable, str(Path(vl.__file__).resolve()), "chapters"],
+                cwd=project,
+                check=True,
+            )
+
+            reports = project / "reports" / "word-frequencies"
+            first = (reports / "chapters" / "01.txt").read_text(encoding="utf-8")
+            second = (reports / "chapters" / "02.txt").read_text(encoding="utf-8")
+            book = (reports / "book.txt").read_text(encoding="utf-8")
+            self.assertEqual(first, "fox  2\n")
+            self.assertEqual(second, "owl  1\nand  1\nfox  1\n")
+            self.assertEqual(book, "fox  3\nowl  1\nand  1\n")
 
 
 class TestContractions(unittest.TestCase):
