@@ -1,4 +1,7 @@
 import os
+from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -50,6 +53,23 @@ class TestDocumentBuilder(unittest.TestCase):
         sections = [make_section(["The prologue."], stype="prologue")]
         doc = bb.DocumentBuilder(sections=sections).build()
         self.assertEqual(doc.sections[0].number, 0)
+
+    def test_missing_special_pages_are_skipped(self):
+        chapter = make_section(["The story."])
+        intro = make_section(["Before."], stype="prologue")
+        bio = make_section(["About me."], stype="author_bio")
+        builder = bb.DocumentBuilder(
+            sections=[chapter],
+            special_sections={
+                "author_bio": bio,
+                "title": None,
+                "prologue": intro,
+            },
+        )
+        doc = builder.build()
+        self.assertEqual(doc.sections, [intro, chapter, bio])
+        self.assertEqual([s.number for s in doc.sections], [0, 1, 0])
+        self.assertEqual(builder.build().text, doc.text)
 
     def test_chapter_label_in_novel(self):
         sections = [make_section(["Para."])]
@@ -110,6 +130,34 @@ class TestDocumentBuilder(unittest.TestCase):
     def test_bookbuilder_alias_works(self):
         doc = bb.BookBuilder().build()
         self.assertIsInstance(doc, bb.Document)
+
+
+class TestManuscript(unittest.TestCase):
+    def test_cli_places_special_pages_around_numbered_chapters(self):
+        pages = [
+            "title",
+            "isbn",
+            "prologue",
+            "01_start",
+            "02_end",
+            "epilogue",
+            "afterword",
+            "author_bio",
+            "more",
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            chapters = Path(tmp) / "chapters"
+            chapters.mkdir()
+            for page in reversed(pages):
+                (chapters / (page + ".txt")).write_text(page, encoding="utf-8")
+            subprocess.run([sys.executable, bb.__file__], cwd=tmp, check=True)
+            output = Path(tmp) / "book" / "untitled.txt"
+            text = output.read_text(encoding="utf-8")
+
+        expected = list(pages)
+        expected[3:5] = ["Chapter 1\n\n01_start", "Chapter 2\n\n02_end"]
+        parts = text.split("__section_break__")
+        self.assertEqual([part.strip() for part in parts[1:]], expected)
 
 
 class TestDocument(unittest.TestCase):
