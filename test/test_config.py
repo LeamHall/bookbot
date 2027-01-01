@@ -62,12 +62,17 @@ class TestConfig(unittest.TestCase):
             ]
         )
         test_config = bb.read_config(_args)
-        bb.setup_dirs(conf=test_config)
-        dirs = ["book", "reports", "chapters"]
-        for d in dirs:
-            self.assertTrue(os.path.exists(d))
-        for d in dirs:
-            os.rmdir(d)
+        # Without a root_dir the directories land in the current directory, so run this
+        # one in the test's own temporary directory and leave the caller's alone.
+        cwd = os.getcwd()
+        os.chdir(self.test_dir.name)
+        try:
+            bb.setup_dirs(conf=test_config)
+            dirs = ["book", "reports", "chapters"]
+            for d in dirs:
+                self.assertTrue(os.path.exists(d))
+        finally:
+            os.chdir(cwd)
 
     def test_setup_dirs_pass(self):
         _args = bb.parse_args(
