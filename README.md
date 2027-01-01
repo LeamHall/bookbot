@@ -74,6 +74,40 @@ python ../bookbot.py
 -t, --title           Book title
 ```
 
+### Leave common words and character names out of a word list
+
+Start with a word-count file from `bin/vortolisto.py`. The examples below
+use the sample counts for *Agent*. Run them from the BookBot directory
+and substitute your own count file when you are ready.
+
+First, make a list of the 20 most frequent words.
+
+```bash
+python bin/filter_words.py data/words__agent.txt --suggest 20 --output common.txt
+```
+
+Open `common.txt` in a text editor. Keep only words you want to skip across
+books, such as `the` and `a`. The number after each `#` tells you how often
+the word appeared. You can add words of your own, one per line.
+
+Next, suggest words for this book from the remaining counts. Edit
+`names.txt` to keep just the names or other words you want to skip.
+
+```bash
+python bin/filter_words.py data/words__agent.txt --exclude common.txt --suggest 20 --output names.txt
+```
+
+Use either list or both to see the filtered counts.
+
+```bash
+python bin/filter_words.py data/words__agent.txt --exclude common.txt --exclude names.txt
+```
+
+Add `--output filtered.txt` to save a new file. `filter_words.py` refuses
+to overwrite existing files. It ignores case, blank lines and comments
+starting with `#`. Words match exactly, so listing `oak` leaves `oaks` in
+the report.
+
 ## Writing Structure
 
 BookBot assumes a simple order for chapter filenames and for chapter formats.
