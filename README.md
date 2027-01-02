@@ -36,6 +36,8 @@ Sentence detection assumes standard English punctuation, which is worth knowing 
 - Add your chapter files to the chapters/ directory
 - Each file should be named to sort in order (`01_chapter.txt`, `02_chapter.txt`, etc.)
 
+If BookBot says `No .txt files found`, put at least one `.txt` file directly in the directory named in the message, then run BookBot again. BookBot does not search subdirectories.
+
 ### Create `book_config.toml` (see `sample_book_config.toml`)
 
 

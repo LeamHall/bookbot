@@ -675,9 +675,20 @@ if __name__ == "__main__":
     config = read_config(_args)
     setup_dirs(config)
 
+    chapter_dir = config["chapter_dir"]
+    try:
+        chapter_files = list_of_files(chapter_dir)
+    except FileNotFoundError:
+        if not os.path.isdir(chapter_dir):
+            raise
+        sys.exit(
+            "No .txt files found in {}. Add your chapter files there "
+            "and run BookBot again.".format(chapter_dir)
+        )
+
     scene_pat = config.get("scene_break_pattern")
     sections, specials = parse_sections(
-        list_of_files(config["chapter_dir"]),
+        chapter_files,
         has_header=config["has_header"],
         scene_break_pattern=scene_pat,
     )

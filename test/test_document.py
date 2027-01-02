@@ -133,6 +133,38 @@ class TestDocumentBuilder(unittest.TestCase):
 
 
 class TestManuscript(unittest.TestCase):
+    def test_cli_explains_where_to_add_chapters(self):
+        cases = [
+            (None, [], "chapters"),
+            ("drafts", [], "drafts"),
+            ("drafts", ["-c", "my chapters"], "my chapters"),
+        ]
+        for configured, args, directory in cases:
+            with (
+                self.subTest(directory=directory),
+                tempfile.TemporaryDirectory() as tmp,
+            ):
+                root = Path(tmp)
+                if configured:
+                    (root / "book_config.toml").write_text(
+                        'chapter_dir = "{}"'.format(configured),
+                        encoding="utf-8",
+                    )
+                    chapters = root / directory
+                    chapters.mkdir()
+                    (chapters / "notes.md").touch()
+
+                result = subprocess.run(
+                    [sys.executable, bb.__file__] + args,
+                    cwd=tmp, capture_output=True, text=True,
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertIn(
+                    "No .txt files found in {}.".format(directory),
+                    result.stderr,
+                )
+
     def test_cli_places_special_pages_around_numbered_chapters(self):
         pages = [
             "title",
